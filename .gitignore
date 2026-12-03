@@ -1,0 +1,29 @@
+# Java specific gitignore
+# See https://www.tutorialspoint.com/ignoring-files-in-git
+
+# Ignore build output
+target/
+*.class
+*.jar
+
+# Ignore IDE files
+.idea/
+*.iws
+*.iml
+
+# Ignore OS files
+.DS_Store
+Thumbs.db
+
+# Ignore Field Mobile directory
+fieldMobile/
+
+
+# But DO NOT ignore Java source files and directory architecture
+# The following are intentionally NOT ignored to preserve the project structure
+
+# Maven wrapper
+.mvn/wrapper/maven-wrapper.jar
+
+# Keep source files tracked
+src/**/*
