@@ -1,3 +1,21 @@
 spring:
+  config:
+    import: 'optional:file:./.env[.properties]'
   application:
     name: field
+  datasource:
+    url: "${SPRING_DATASOURCE_URL:${FIELD_DB:jdbc:postgresql://localhost:5432/fieldops}}"
+    username: "${SPRING_DATASOURCE_USERNAME}"
+    password: "${SPRING_DATASOURCE_PASSWORD}"
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+fieldops:
+  jwt:
+    secret: "${FIELDOPS_JWT_SECRET:${SECRET:}}"

@@ -37,4 +37,9 @@ public class Report {
     @Column(name = "latitude")
     private Double latitude;
 
+    @Column(name = "submitted_by", length = 255)
+    private String submittedBy;
+
+    @Column(name = "received_at")
+    private Instant receivedAt;
 }

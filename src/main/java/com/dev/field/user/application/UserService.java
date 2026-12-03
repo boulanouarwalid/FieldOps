@@ -29,6 +29,10 @@ public class UserService {
         return toData(directory.require(id));
     }
 
+    public UserData profile(String email) {
+        return users.findByEmail(email).map(this::toData).orElseThrow();
+    }
+
     private UserData toData(User user) {
         return new UserData(user.getId(), user.getFullName(), user.getRole());
     }
