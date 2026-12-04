@@ -16,7 +16,7 @@ target/
 Thumbs.db
 
 # Ignore Field Mobile directory
-fieldMobile/
+
 
 
 # But DO NOT ignore Java source files and directory architecture
@@ -26,3 +26,7 @@ fieldMobile/
 .mvn/wrapper/maven-wrapper.jar
 
 # Keep source files tracked
+# Local environment files
+/.env
+/.env.*
+!/.env.example

@@ -21,16 +21,17 @@ Open [Swagger UI](http://localhost:8080/swagger-ui/index.html) to explore the AP
 
 Use `GET /api/dashboard` with a bearer token. It returns the mission count per status, overdue active missions, and the next five scheduled active missions. Supervisors and admins see all missions. Technicians see only their own assignments.
 
-## Demo accounts
+## Default development accounts
 
-Use a local demo database and activate the `demo` profile. Set `FIELDOPS_DEMO_PASSWORD` to a password of at least 12 characters and at most 72 UTF-8 bytes.
+Flyway creates these accounts when the backend starts normally. No Spring profile is required. Use the email below in the Expo app or in Swagger.
 
-```powershell
-$env:FIELDOPS_DEMO_PASSWORD = '<local demo password>'
-.\mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=demo'
-```
+| Email | Role | Password |
+|---|---|---|
+| `admin@fieldops.test` | Administrator | `nimda` |
+| `supervisor@fieldops.test` | Supervisor | `nimda` |
+| `technician@fieldops.test` | Technician | `nimda` |
 
-The profile creates `supervisor@fieldops.test` and `technician@fieldops.test` if they do not already exist. Both use the password you supplied. Use a controlled account-provisioning process for supervisors outside the demo profile. Public signup creates technician accounts.
+These credentials are public and intended for local development only. Replace or disable these accounts before exposing the backend to other users.
 
 ## Demo workflow
 

@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "FieldOps",
+    "slug": "fieldops",
+    "scheme": "fieldops",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
+      }
+    },
+    "android": {
+      "package": "com.fieldops.mobile"
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow FieldOps to photograph completed work.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow FieldOps to attach photos to field reports.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow FieldOps to locate mission sites and reports."
+        }
+      ]
+    ],
+    "icon": "./assets/fieldops-icon.png",
+    "web": {
+      "favicon": "./assets/fieldops-icon.png"
+    }
+  }
+}

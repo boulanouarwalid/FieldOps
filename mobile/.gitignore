@@ -1,0 +1,28 @@
+# Expo and dependency output
+node_modules/
+.expo/
+.expo-shared/
+dist/
+web-build/
+coverage/
+metro-cache/
+expo-env.d.ts
+
+# Generated native projects
+/android/
+/ios/
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
