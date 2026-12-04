@@ -21,3 +21,5 @@ For a browser preview run `npx expo start --web`. Metro forwards `/api/` request
 ## Verify the build
 
 Run `npx expo export --platform all` to compile the native and web bundles. Use a physical phone to check camera permissions, live GPS and maps, and disconnect/reconnect behavior.
+
+See the [project README](../README.md#run-the-mobile-app) for the phone permission prompts and the sample missions and sample report.

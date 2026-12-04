@@ -105,11 +105,30 @@ function ToolTile({ icon, label, onPress }) {
   </Pressable>;
 }
 
+async function currentCoordinates() {
+  let permission = await Location.getForegroundPermissionsAsync();
+  if (!permission.granted && permission.canAskAgain) {
+    permission = await Location.requestForegroundPermissionsAsync();
+  }
+  if (!permission.granted) {
+    throw new Error(permission.canAskAgain
+      ? 'Location access was denied. You can continue without GPS.'
+      : 'Location is blocked. Enable location for FieldOps in device settings or continue without GPS.');
+  }
+  if (!(await Location.hasServicesEnabledAsync())) {
+    throw new Error('Turn on location services to use GPS.');
+  }
+  const { coords } = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+  return { latitude: coords.latitude, longitude: coords.longitude };
+}
+
 function mapsUrl(item) {
   return 'https://www.google.com/maps/dir/?api=1&destination=' + item.latitude + ',' + item.longitude;
 }
 
 export function MissionsMap({ model, mission, open, back, navigation }) {
+  const [center, setCenter] = useState(null);
+  const action = useAction();
   const item = coordinatesOf(mission);
   const pins = item ? [{ ...item, id: mission.id, title: mission.title }]
     : model.feed.missions.flatMap((m) => {
@@ -117,8 +136,11 @@ export function MissionsMap({ model, mission, open, back, navigation }) {
       return pin ? [{ ...pin, id: m.id, title: m.title }] : [];
     });
   return <>
-    <Header title={navigation ? 'Navigation' : 'Mission Map'} back={back} large={!back} tone={navigation ? "blue" : undefined} />
-    <View style={styles.mapBody}><MapPreview items={pins} fill
+    <Header title={navigation ? 'Navigation' : 'Mission Map'} back={back} large={!back} tone={navigation ? "blue" : undefined}
+      action={<IconButton icon="locate-outline" label="Use My Location"
+        onPress={() => { if (!action.busy) action.run(async () => setCenter(await currentCoordinates())); }} />} />
+    {action.error && <View style={ui.footer}><Notice warning>{action.error}</Notice></View>}
+    <View style={styles.mapBody}><MapPreview items={pins} center={center} fill
       onOpen={navigation ? undefined : (id) => open('detail', { id })} /></View>
     {mission && <View style={[ui.footer, ui.section]}>
       <Text style={ui.heading}>{orderCode(mission.id)} – {mission.title}</Text>
@@ -172,6 +194,14 @@ export function CreateMission({ model, back, open }) {
           onPress={() => setShowMap(!showMap)} />
         {showMap && <>
           <MapPreview selected={location} onSelect={(pin) => { setLocation(pin); setLatitude(String(pin.latitude)); setLongitude(String(pin.longitude)); }} />
+          <Button title="Use My Location" icon="locate-outline" kind="secondary" busy={action.busy}
+            onPress={() => action.run(async () => {
+              const position = await currentCoordinates();
+              setLocation(position);
+              setLatitude(String(position.latitude));
+              setLongitude(String(position.longitude));
+              setShowMap(false);
+            })} />
           <Field label="Latitude" keyboardType="numbers-and-punctuation" value={latitude} onChangeText={setLatitude} placeholder="36.1532" />
           <Field label="Longitude" keyboardType="numbers-and-punctuation" value={longitude} onChangeText={setLongitude} placeholder="-95.9921" />
           <Button title="Use Coordinates" kind="secondary" onPress={() => action.run(async () => {
@@ -314,12 +344,8 @@ export function WriteReport({ model, mission, back, exit, open, draft, setDraft 
         <QuickLink icon="location-outline"
           title={draft.coordinates ? draft.coordinates.latitude.toFixed(5) + ', ' + draft.coordinates.longitude.toFixed(5) : 'Use current location'}
           onPress={() => action.run(async () => {
-            const permission = await Location.requestForegroundPermissionsAsync();
-            if (!permission.granted) throw new Error('Location permission is required to attach your position.');
-            const position = await Location.getCurrentPositionAsync();
-            setDraft((current) => ({ ...current, coordinates: {
-              latitude: position.coords.latitude, longitude: position.coords.longitude,
-            } }));
+            const coordinates = await currentCoordinates();
+            setDraft((current) => ({ ...current, coordinates }));
           })} />
       </View>
       {!model.online && <Notice>The report will be saved locally and sent once you reconnect.</Notice>}
@@ -337,6 +363,13 @@ export function WriteReport({ model, mission, back, exit, open, draft, setDraft 
 export function Capture({ onPhoto, back }) {
   const view = useRef(null);
   const [permission, requestPermission] = useCameraPermissions();
+  const prompted = useRef(false);
+  const [permissionError, setPermissionError] = useState('');
+  useEffect(() => {
+    if (Platform.OS === 'web' || permission?.status !== 'undetermined' || prompted.current) return;
+    prompted.current = true;
+    requestPermission().catch(() => setPermissionError('Camera access could not be requested.'));
+  }, [permission?.status, requestPermission]);
   const [ready, setReady] = useState(false);
   const [facing, setFacing] = useState('back');
   const action = useAction();
@@ -354,9 +387,16 @@ export function Capture({ onPhoto, back }) {
         <View pointerEvents="none" style={styles.focusFrame} />
       </> : <View style={styles.cameraPermission}>
         <Icon name="camera-outline" size={34} color="#fff" />
-        <Button title="Allow Camera" onPress={requestPermission} />
+        <Text style={styles.cameraHelp}>Allow camera access to photograph completed work. You can also use Library.</Text>
+        {permission?.canAskAgain === false && Platform.OS !== 'web'
+          ? <Button title="Open Settings" onPress={() => action.run(() => Linking.openSettings())} />
+          : <Button title="Allow Camera" busy={action.busy} onPress={() => action.run(async () => {
+            setPermissionError('');
+            const result = await requestPermission();
+            if (!result.granted) setPermissionError('Camera access was denied. You can still use Library.');
+          })} />}
       </View>}
-      <Notice warning>{action.error}</Notice>
+      <Notice warning>{action.error || permissionError}</Notice>
     </View>
     <View style={styles.cameraControls}>
       <View style={[ui.row, { justifyContent: 'center' }]}>
@@ -504,6 +544,7 @@ const styles = StyleSheet.create({
   reviewPhoto: { width: 140, height: 118, borderRadius: 12, backgroundColor: colors.pale },
   photoState: { alignItems: "center", justifyContent: "center", gap: 5 },
   camera: { flex: 1, overflow: 'hidden', backgroundColor: '#222631', justifyContent: 'flex-end', padding: 13 },
+  cameraHelp: { color: "#fff", textAlign: "center", fontSize: 15, maxWidth: 250 },
   cameraPermission: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 15 },
   focusFrame: { position: 'absolute', top: '13%', left: '10%', right: '10%', bottom: '13%',
     borderRadius: 16, borderColor: '#ffffffb8', borderWidth: 1.5 },

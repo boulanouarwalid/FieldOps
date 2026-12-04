@@ -62,9 +62,9 @@ class FieldWorkflowTest {
         auth(get("/api/dashboard"), null).andExpect(status().isUnauthorized());
         auth(get("/api/dashboard"), supervisor).andExpect(status().isOk())
                 .andExpect(jsonPath("$.scope").value("ALL_MISSIONS"))
-                .andExpect(jsonPath("$.totalMissions").value(2))
+                .andExpect(jsonPath("$.totalMissions").value(6))
                 .andExpect(jsonPath("$.overdueMissions").value(1))
-                .andExpect(jsonPath("$.missionsByStatus.CREATED").value(1));
+                .andExpect(jsonPath("$.missionsByStatus.CREATED").value(2));
         auth(get("/api/dashboard"), technician).andExpect(status().isOk())
                 .andExpect(jsonPath("$.scope").value("ASSIGNED_TO_ME"))
                 .andExpect(jsonPath("$.totalMissions").value(1))

@@ -29,6 +29,15 @@ class DemoAccountsTest {
                     .content(json.writeValueAsBytes(Map.of("email", email, "password", "nimda"))))
                     .andExpect(status().isOk()).andReturn();
             String token = json.readTree(result.getResponse().getContentAsByteArray()).get("token").asText();
+            mvc.perform(get("/api/missions").header("Authorization", "Bearer " + token))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(role.equals("TECHNICIAN") ? 3 : 4))
+                    .andExpect(jsonPath("$[*].title").value(org.hamcrest.Matchers.hasItem("Sample: Pump Station Inspection")));
+            mvc.perform(get("/api/reports/dc9d00b2-83a5-40e7-9b28-4dc4519d6001")
+                            .header("Authorization", "Bearer " + token))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.clientRequestId").value("sample-pump-pressure-report-v1"))
+                    .andExpect(jsonPath("$.submittedBy").value("technician@fieldops.test"));
             mvc.perform(get("/api/users/me").header("Authorization", "Bearer " + token))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.role").value(role));
         }
